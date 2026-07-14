@@ -1,503 +1,2056 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Where Did the Time Go? — Time Management</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --ink:#12192E;
-    --ink-2:#1B2440;
-    --ink-3:#242F52;
-    --paper:#EEF0F6;
-    --amber:#E8A33D;
-    --coral:#E8604C;
-    --sage:#6FA88F;
-    --text-light:#F3F1EA;
-    --text-dim:#9AA3C0;
-    --text-dark:#12192E;
-    --serif:'Fraunces', serif;
-    --sans:'Inter', sans-serif;
-    --mono:'IBM Plex Mono', monospace;
-  }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  html,body{height:100%;}
-  body{
-    background:var(--ink);
-    color:var(--text-light);
-    font-family:var(--sans);
-    overflow:hidden;
-    -webkit-font-smoothing:antialiased;
-  }
-  ::selection{ background:var(--amber); color:var(--ink); }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Where Did the Time Go? — Time Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --ink: #12192E;
+            --ink-2: #1B2440;
+            --ink-3: #242F52;
+            --paper: #EEF0F6;
+            --amber: #E8A33D;
+            --coral: #E8604C;
+            --sage: #6FA88F;
+            --text-light: #F3F1EA;
+            --text-dim: #9AA3C0;
+            --text-dark: #12192E;
+            --serif: 'Fraunces', serif;
+            --sans: 'Inter', sans-serif;
+            --mono: 'IBM Plex Mono', monospace;
+        }
 
-  .tape{
-    position:fixed; top:0; left:0; right:0; height:52px;
-    display:flex; align-items:flex-end;
-    z-index:100; padding:0 24px;
-    background:linear-gradient(180deg, rgba(18,25,46,0.95), rgba(18,25,46,0));
-    pointer-events:none;
-  }
-  .tape-track{
-    position:relative; width:100%; height:26px;
-    border-bottom:2px solid rgba(154,163,192,0.35);
-    pointer-events:auto;
-  }
-  .tape-fill{
-    position:absolute; bottom:-2px; left:0; height:2px;
-    background:var(--amber);
-    transition:width .5s cubic-bezier(.65,0,.35,1);
-  }
-  .tape-ticks{
-    position:absolute; inset:0; display:flex; justify-content:space-between; align-items:flex-end;
-  }
-  .tick{
-    flex:1; display:flex; flex-direction:column; align-items:center; cursor:pointer;
-    height:100%; justify-content:flex-end; gap:6px;
-  }
-  .tick .mark{ width:1px; height:8px; background:rgba(154,163,192,0.5); transition:all .3s; }
-  .tick .lbl{ font-family:var(--mono); font-size:9px; letter-spacing:.05em; color:var(--text-dim); opacity:0; transition:opacity .3s; transform:translateY(4px); }
-  .tick.active .mark{ height:16px; background:var(--amber); width:2px; }
-  .tick.active .lbl{ opacity:1; color:var(--amber); }
-  .tick:hover .lbl{ opacity:1; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-  .deck{ position:relative; width:100vw; height:100vh; }
-  .slide{
-    position:absolute; inset:0;
-    display:flex; flex-direction:column; justify-content:center;
-    padding:100px 100px 80px;
-    opacity:0; visibility:hidden;
-    transform:translateY(24px);
-    transition:opacity .55s ease, transform .55s ease, visibility .55s;
-  }
-  .slide.active{ opacity:1; visibility:visible; transform:translateY(0); }
+        html,
+        body {
+            height: 100%;
+        }
 
-  .eyebrow{
-    font-family:var(--mono); font-size:12px; letter-spacing:.18em; text-transform:uppercase;
-    color:var(--amber); margin-bottom:18px; display:flex; align-items:center; gap:10px;
-  }
-  .eyebrow::before{ content:''; width:22px; height:1px; background:var(--amber); }
-  h1.title{ font-family:var(--serif); font-weight:600; font-size:clamp(38px,5vw,68px); line-height:1.05; letter-spacing:-.01em; max-width:15ch; }
-  h1.title em{ font-style:italic; font-weight:500; color:var(--amber); }
-  .sub{ font-size:19px; color:var(--text-dim); max-width:52ch; margin-top:20px; line-height:1.55; }
+        body {
+            background: var(--ink);
+            color: var(--text-light);
+            font-family: var(--sans);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
 
-  .nav-btns{ position:fixed; bottom:32px; right:44px; display:flex; gap:10px; z-index:100; }
-  .nav-btn{
-    width:46px; height:46px; border-radius:50%; border:1px solid rgba(154,163,192,0.35);
-    background:rgba(238,240,246,0.03); color:var(--text-light); cursor:pointer;
-    display:flex; align-items:center; justify-content:center; font-size:18px;
-    transition:all .25s;
-  }
-  .nav-btn:hover{ background:var(--amber); border-color:var(--amber); color:var(--ink); }
-  .slide-index{
-    position:fixed; bottom:44px; left:44px; font-family:var(--mono); font-size:12px; color:var(--text-dim); z-index:100;
-  }
-  .slide-index b{ color:var(--text-light); font-size:15px; }
+        ::selection {
+            background: var(--amber);
+            color: var(--ink);
+        }
 
-  #cover .cover-wrap{ display:flex; flex-direction:column; gap:44px; }
-  #cover h1.title{ max-width:19ch; }
-  .team-block{ margin-top:8px; }
-  .team-block .lbl{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-dim); margin-bottom:16px; }
-  .team-grid{ display:flex; flex-wrap:wrap; gap:10px 14px; }
-  .team-grid span{
-    font-family:var(--sans); font-size:14px; color:var(--text-light);
-    border:1px solid rgba(154,163,192,0.3); padding:8px 16px; border-radius:100px;
-  }
-  .hint{ position:absolute; bottom:60px; left:100px; font-family:var(--mono); font-size:12px; color:var(--text-dim); }
+        /* ---------- TIME TAPE (signature element) ---------- */
+        .tape {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 52px;
+            display: flex;
+            align-items: flex-end;
+            z-index: 100;
+            padding: 0 20px;
+            background: linear-gradient(180deg, rgba(18, 25, 46, 0.97), rgba(18, 25, 46, 0));
+            pointer-events: none;
+        }
 
-  #hook .hook-grid{ display:grid; grid-template-columns:1.1fr .9fr; gap:60px; align-items:center; }
-  .calc-chain{ display:flex; flex-direction:column; gap:14px; margin-top:34px; font-family:var(--mono); }
-  .calc-row{ display:flex; align-items:baseline; gap:14px; font-size:16px; color:var(--text-dim); opacity:0; transform:translateX(-8px); transition:all .5s; }
-  .calc-row.show{ opacity:1; transform:translateX(0); }
-  .calc-row .num{ color:var(--amber); font-size:20px; font-weight:600; }
-  .calc-row .arrow{ color:var(--sage); }
-  .result-box{
-    border:1px solid rgba(232,163,61,0.4); background:rgba(232,163,61,0.06);
-    border-radius:14px; padding:40px; text-align:center;
-  }
-  .result-box .years{ font-family:var(--serif); font-size:clamp(70px,9vw,110px); color:var(--amber); line-height:1; font-weight:700; }
-  .result-box .years-lbl{ font-family:var(--mono); font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dim); margin-top:10px; }
-  .result-box .fine{ margin-top:22px; font-size:14px; color:var(--text-dim); line-height:1.6; }
-  .hours-detail{ font-family:var(--mono); font-size:13px; color:var(--text-dim); margin-top:16px; }
+        .tape-track {
+            position: relative;
+            width: 100%;
+            height: 26px;
+            border-bottom: 2px solid rgba(154, 163, 192, 0.35);
+            pointer-events: auto;
+        }
 
-  .card-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:44px; }
-  .card{
-    border:1px solid rgba(154,163,192,0.25); border-radius:14px; padding:26px;
-    background:rgba(238,240,246,0.02); transition:all .3s;
-  }
-  .card:hover{ border-color:var(--amber); transform:translateY(-3px); }
-  .card .n{ font-family:var(--mono); font-size:12px; color:var(--coral); margin-bottom:14px; }
-  .card h3{ font-family:var(--serif); font-weight:600; font-size:19px; margin-bottom:8px; }
-  .card p{ font-size:13.5px; color:var(--text-dim); line-height:1.55; }
-  #problems .card .n{ color:var(--coral); }
-  #prioritize .card .n{ color:var(--sage); }
+        .tape-fill {
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            height: 2px;
+            background: var(--amber);
+            transition: width .5s cubic-bezier(.65, 0, .35, 1);
+        }
 
-  .principle-list{ display:flex; flex-direction:column; gap:0; margin-top:38px; max-width:64ch; }
-  .principle{
-    display:flex; gap:24px; padding:18px 0; border-bottom:1px solid rgba(154,163,192,0.18);
-    align-items:baseline;
-  }
-  .principle .tag{ font-family:var(--mono); font-size:12px; color:var(--sage); width:120px; flex-shrink:0; }
-  .principle h4{ font-family:var(--serif); font-size:18px; font-weight:600; margin-bottom:4px; }
-  .principle p{ font-size:13.5px; color:var(--text-dim); }
+        .tape-ticks {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
 
-  #vision .vision-grid{ display:grid; grid-template-columns:.9fr 1.1fr; gap:70px; align-items:center; }
-  .ladder{ display:flex; flex-direction:column; gap:0; }
-  .rung{ display:flex; align-items:center; gap:18px; padding:16px 0; border-left:2px solid rgba(154,163,192,0.25); padding-left:24px; position:relative; }
-  .rung::before{ content:''; position:absolute; left:-7px; top:50%; transform:translateY(-50%); width:12px; height:12px; border-radius:50%; background:var(--ink); border:2px solid var(--amber); }
-  .rung.top::before{ background:var(--amber); }
-  .rung .yr{ font-family:var(--mono); font-size:12px; color:var(--amber); width:64px; flex-shrink:0; }
-  .rung .desc{ font-size:14px; color:var(--text-light); }
-  .rung .desc small{ display:block; color:var(--text-dim); font-size:12.5px; margin-top:2px; }
+        .tick {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            height: 100%;
+            justify-content: flex-end;
+            gap: 6px;
+        }
 
-  .tech-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-top:40px; }
-  .tech-card{ border-radius:16px; padding:28px 24px; display:flex; flex-direction:column; gap:14px; min-height:280px; }
-  .tech-card h3{ font-family:var(--serif); font-size:22px; font-weight:600; }
-  .tech-card .meta{ font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; opacity:.85; }
-  .tech-card p{ font-size:13.5px; line-height:1.6; opacity:.92; }
-  .tech-card.pomodoro{ background:linear-gradient(160deg, #E8604C, #c94a39); color:#fff; }
-  .tech-card.pareto{ background:linear-gradient(160deg, #E8A33D, #c17f27); color:#241505; }
-  .tech-card.eisenhower{ background:linear-gradient(160deg, #6FA88F, #4f8570); color:#fff; }
-  .tech-card .visual{ margin-top:auto; font-family:var(--mono); font-size:12px; opacity:.85; border-top:1px solid rgba(255,255,255,.25); padding-top:12px; }
+        .tick .mark {
+            width: 1px;
+            height: 8px;
+            background: rgba(154, 163, 192, 0.5);
+            transition: all .3s;
+        }
 
-  #energy .energy-grid{ display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start; }
-  .wave-wrap{ margin-top:10px; }
-  .env-list{ display:flex; flex-direction:column; gap:16px; margin-top:36px; }
-  .env-item{ display:flex; gap:16px; align-items:flex-start; }
-  .env-item .dot{ width:8px; height:8px; border-radius:50%; background:var(--sage); margin-top:7px; flex-shrink:0; }
-  .env-item h4{ font-family:var(--sans); font-weight:600; font-size:14.5px; }
-  .env-item p{ font-size:13px; color:var(--text-dim); margin-top:2px; }
+        .tick .lbl {
+            font-family: var(--mono);
+            font-size: 8px;
+            letter-spacing: .04em;
+            color: var(--text-dim);
+            opacity: 0;
+            transition: opacity .3s;
+            transform: translateY(4px);
+            white-space: nowrap;
+        }
 
-  #closing{ align-items:center; text-align:center; }
-  #closing .quote-mark{ font-family:var(--serif); font-size:80px; color:var(--amber); line-height:.5; margin-bottom:20px; }
-  #closing blockquote{ font-family:var(--serif); font-style:italic; font-size:clamp(28px,3.6vw,42px); max-width:20ch; line-height:1.3; font-weight:500; }
-  #closing .attr{ font-family:var(--mono); font-size:13px; color:var(--text-dim); margin-top:22px; letter-spacing:.05em; }
-  #closing .thanks{ margin-top:70px; font-family:var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-dim); }
-  #closing .team-grid{ justify-content:center; margin-top:16px; }
+        .tick.active .mark {
+            height: 16px;
+            background: var(--amber);
+            width: 2px;
+        }
 
-  .slide.activity{ align-items:center; text-align:center; justify-content:center; padding:0; }
-  .activity-inner{ display:flex; flex-direction:column; align-items:center; gap:26px; }
-  .activity-word{
-    font-family:var(--serif); font-weight:700; font-size:clamp(64px,11vw,150px);
-    letter-spacing:-.01em; color:var(--text-light);
-    text-transform:uppercase;
-  }
-  .activity-word span{ display:inline-block; animation:bob 2.4s ease-in-out infinite; }
-  .activity-word span:nth-child(1){ animation-delay:0s; color:var(--coral); }
-  .activity-word span:nth-child(2){ animation-delay:.08s; color:var(--amber); }
-  .activity-word span:nth-child(3){ animation-delay:.16s; color:var(--sage); }
-  .activity-word span:nth-child(4){ animation-delay:.24s; color:var(--text-light); }
-  .activity-word span:nth-child(5){ animation-delay:.32s; color:var(--amber); }
-  .activity-word span:nth-child(6){ animation-delay:.4s; color:var(--coral); }
-  .activity-word span:nth-child(7){ animation-delay:.48s; color:var(--sage); }
-  .activity-word span:nth-child(8){ animation-delay:.56s; color:var(--text-light); }
-  @keyframes bob{ 0%,100%{ transform:translateY(0) rotate(0deg);} 50%{ transform:translateY(-14px) rotate(-3deg);} }
-  .activity-sub{ font-family:var(--mono); font-size:14px; color:var(--text-dim); max-width:40ch; }
-  .clock-face{ animation:tilt 3.2s ease-in-out infinite; }
-  @keyframes tilt{ 0%,100%{ transform:rotate(-4deg);} 50%{ transform:rotate(4deg);} }
-  .hand-min{ transform-origin:100px 100px; animation:spin-min 4s linear infinite; }
-  .hand-hr{ transform-origin:100px 100px; animation:spin-hr 8s linear infinite; }
-  @keyframes spin-min{ to{ transform:rotate(360deg);} }
-  @keyframes spin-hr{ to{ transform:rotate(360deg);} }
+        .tick.active .lbl {
+            opacity: 1;
+            color: var(--amber);
+        }
 
-  @media (max-width:900px){
-    .slide{ padding:90px 28px 70px; }
-    .card-grid, .tech-grid{ grid-template-columns:1fr; }
-    #hook .hook-grid, #vision .vision-grid, #energy .energy-grid{ grid-template-columns:1fr; gap:36px; }
-    .nav-btns{ right:20px; }
-    .slide-index{ left:20px; }
-    .hint{ left:28px; }
-  }
+        .tick:hover .lbl {
+            opacity: 1;
+        }
 
-  @media (prefers-reduced-motion: reduce){
-    *{ animation:none !important; transition:none !important; }
-  }
-</style>
+        /* ---------- DECK / SLIDES ---------- */
+        .deck {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 100px 100px 76px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(24px);
+            transition: opacity .55s ease, transform .55s ease, visibility .55s;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .eyebrow {
+            font-family: var(--mono);
+            font-size: 12px;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: var(--amber);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .eyebrow::before {
+            content: '';
+            width: 22px;
+            height: 1px;
+            background: var(--amber);
+        }
+
+        h1.title {
+            font-family: var(--serif);
+            font-weight: 600;
+            font-size: clamp(34px, 4.6vw, 60px);
+            line-height: 1.08;
+            letter-spacing: -.01em;
+            max-width: 16ch;
+        }
+
+        h1.title em {
+            font-style: italic;
+            font-weight: 500;
+            color: var(--amber);
+        }
+
+        .sub {
+            font-size: 17.5px;
+            color: var(--text-dim);
+            max-width: 56ch;
+            margin-top: 18px;
+            line-height: 1.55;
+        }
+
+        .step-tag {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .1em;
+            color: var(--text-dim);
+            border: 1px solid rgba(154, 163, 192, 0.3);
+            border-radius: 100px;
+            padding: 4px 12px;
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+
+        /* ---------- NAV CONTROLS ---------- */
+        .nav-btns {
+            position: fixed;
+            bottom: 28px;
+            right: 40px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(154, 163, 192, 0.35);
+            background: rgba(238, 240, 246, 0.03);
+            color: var(--text-light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            transition: all .25s;
+        }
+
+        .nav-btn:hover {
+            background: var(--amber);
+            border-color: var(--amber);
+            color: var(--ink);
+        }
+
+        .slide-index {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--text-dim);
+            z-index: 100;
+        }
+
+        .slide-index b {
+            color: var(--text-light);
+            font-size: 15px;
+        }
+
+        /* ---------- COVER ---------- */
+        #cover .cover-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 38px;
+        }
+
+        #cover h1.title {
+            max-width: 19ch;
+        }
+
+        .team-block {
+            margin-top: 6px;
+        }
+
+        .team-block .lbl {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 16px;
+        }
+
+        .team-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+        }
+
+        .team-grid span {
+            font-family: var(--sans);
+            font-size: 14px;
+            color: var(--text-light);
+            border: 1px solid rgba(154, 163, 192, 0.3);
+            padding: 8px 16px;
+            border-radius: 100px;
+        }
+
+        .hint {
+            position: absolute;
+            bottom: 56px;
+            left: 100px;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--text-dim);
+        }
+
+        /* ---------- AGENDA ---------- */
+        .agenda-list {
+            margin-top: 36px;
+            display: flex;
+            flex-direction: column;
+            max-width: 70ch;
+        }
+
+        .agenda-row {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(154, 163, 192, 0.18);
+        }
+
+        .agenda-row .num {
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--amber);
+            width: 26px;
+            flex-shrink: 0;
+        }
+
+        .agenda-row h4 {
+            font-family: var(--serif);
+            font-size: 19px;
+            font-weight: 600;
+        }
+
+        .agenda-row p {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        .agenda-row .part {
+            margin-left: auto;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text-dim);
+            flex-shrink: 0;
+        }
+
+        /* ---------- HOOK ---------- */
+        #hook .hook-grid {
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 56px;
+            align-items: center;
+        }
+
+        .calc-chain {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            margin-top: 30px;
+            font-family: var(--mono);
+        }
+
+        .calc-row {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            font-size: 15px;
+            color: var(--text-dim);
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: all .5s;
+            flex-wrap: wrap;
+        }
+
+        .calc-row.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .calc-row .num {
+            color: var(--amber);
+            font-size: 19px;
+            font-weight: 600;
+        }
+
+        .calc-row .arrow {
+            color: var(--sage);
+        }
+
+        .result-box {
+            border: 1px solid rgba(232, 163, 61, 0.4);
+            background: rgba(232, 163, 61, 0.06);
+            border-radius: 14px;
+            padding: 34px;
+            text-align: center;
+        }
+
+        .result-box .years {
+            font-family: var(--serif);
+            font-size: clamp(60px, 7.5vw, 96px);
+            color: var(--amber);
+            line-height: 1;
+            font-weight: 700;
+        }
+
+        .result-box .years-lbl {
+            font-family: var(--mono);
+            font-size: 12.5px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-top: 10px;
+        }
+
+        .result-box .fine {
+            margin-top: 20px;
+            font-size: 13.5px;
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+
+        .hours-detail {
+            font-family: var(--mono);
+            font-size: 12.5px;
+            color: var(--text-dim);
+            margin-top: 14px;
+        }
+
+        /* ---------- BREAKDOWN BARS ---------- */
+        .bar-list {
+            margin-top: 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            max-width: 74ch;
+        }
+
+        .bar-row {
+            display: grid;
+            grid-template-columns: 230px 1fr 70px;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .bar-row .lbl {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .bar-track {
+            height: 10px;
+            border-radius: 6px;
+            background: rgba(154, 163, 192, 0.15);
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            background: linear-gradient(90deg, var(--amber), var(--coral));
+            width: 0;
+            transition: width 1s cubic-bezier(.65, 0, .35, 1);
+        }
+
+        .bar-row .val {
+            font-family: var(--mono);
+            font-size: 12.5px;
+            color: var(--text-dim);
+            text-align: right;
+        }
+
+        .bar-total {
+            margin-top: 8px;
+            font-family: var(--mono);
+            font-size: 12.5px;
+            color: var(--text-dim);
+            border-top: 1px solid rgba(154, 163, 192, 0.2);
+            padding-top: 14px;
+            max-width: 74ch;
+        }
+
+        /* ---------- CARD GRIDS ---------- */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 38px;
+        }
+
+        .card {
+            border: 1px solid rgba(154, 163, 192, 0.25);
+            border-radius: 14px;
+            padding: 24px;
+            background: rgba(238, 240, 246, 0.02);
+            transition: all .3s;
+        }
+
+        .card:hover {
+            border-color: var(--amber);
+            transform: translateY(-3px);
+        }
+
+        .card .n {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--coral);
+            margin-bottom: 12px;
+        }
+
+        .card h3 {
+            font-family: var(--serif);
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            font-size: 13px;
+            color: var(--text-dim);
+            line-height: 1.55;
+        }
+
+        #problems .card .n {
+            color: var(--coral);
+        }
+
+        #prioritize .card .n {
+            color: var(--sage);
+        }
+
+        #cost .card .n {
+            color: var(--coral);
+        }
+
+        #cost .card {
+            border-color: rgba(232, 96, 76, 0.25);
+        }
+
+        #cost .card:hover {
+            border-color: var(--coral);
+        }
+
+        /* ---------- PRIORITIZE LIST ---------- */
+        .principle-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            margin-top: 34px;
+            max-width: 66ch;
+        }
+
+        .principle {
+            display: flex;
+            gap: 22px;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(154, 163, 192, 0.18);
+            align-items: baseline;
+        }
+
+        .principle .tag {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--sage);
+            width: 110px;
+            flex-shrink: 0;
+        }
+
+        .principle h4 {
+            font-family: var(--serif);
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .principle p {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        /* ---------- ABCDE FRAMEWORK ---------- */
+        .abcde-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 34px;
+            max-width: 80ch;
+        }
+
+        .abcde-row {
+            display: grid;
+            grid-template-columns: 56px 160px 1fr 1fr;
+            gap: 18px;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: 10px;
+            background: rgba(238, 240, 246, 0.02);
+            border: 1px solid rgba(154, 163, 192, 0.18);
+        }
+
+        .abcde-row .letter {
+            font-family: var(--serif);
+            font-weight: 700;
+            font-size: 26px;
+        }
+
+        .abcde-row .name {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .abcde-row .desc {
+            font-size: 12.5px;
+            color: var(--text-dim);
+        }
+
+        .abcde-row .example {
+            font-family: var(--mono);
+            font-size: 11.5px;
+            color: var(--text-dim);
+            font-style: italic;
+        }
+
+        .abcde-row.a .letter {
+            color: var(--coral);
+        }
+
+        .abcde-row.b .letter {
+            color: var(--amber);
+        }
+
+        .abcde-row.c .letter {
+            color: var(--sage);
+        }
+
+        .abcde-row.d .letter {
+            color: #7F9CD4;
+        }
+
+        .abcde-row.e .letter {
+            color: var(--text-dim);
+        }
+
+        /* ---------- VISION LADDER ---------- */
+        #vision .vision-grid {
+            display: grid;
+            grid-template-columns: .9fr 1.1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .ladder {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .rung {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 0;
+            border-left: 2px solid rgba(154, 163, 192, 0.25);
+            padding-left: 22px;
+            position: relative;
+        }
+
+        .rung::before {
+            content: '';
+            position: absolute;
+            left: -7px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--ink);
+            border: 2px solid var(--amber);
+        }
+
+        .rung.top::before {
+            background: var(--amber);
+        }
+
+        .rung .yr {
+            font-family: var(--mono);
+            font-size: 11.5px;
+            color: var(--amber);
+            width: 60px;
+            flex-shrink: 0;
+        }
+
+        .rung .desc {
+            font-size: 13.5px;
+            color: var(--text-light);
+        }
+
+        .rung .desc small {
+            display: block;
+            color: var(--text-dim);
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        /* ---------- VISION AUDIT ---------- */
+        .audit-list {
+            margin-top: 34px;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            max-width: 66ch;
+        }
+
+        .audit-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(154, 163, 192, 0.18);
+        }
+
+        .audit-item .mark {
+            font-family: var(--mono);
+            color: var(--coral);
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .audit-item p {
+            font-size: 14.5px;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        .audit-note {
+            margin-top: 26px;
+            font-size: 13.5px;
+            color: var(--text-dim);
+            max-width: 60ch;
+            border-left: 2px solid var(--amber);
+            padding-left: 16px;
+        }
+
+        /* ---------- TECHNIQUES OVERVIEW ---------- */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 36px;
+        }
+
+        .tech-mini {
+            border-radius: 14px;
+            padding: 22px;
+            background: rgba(238, 240, 246, 0.03);
+            border: 1px solid rgba(154, 163, 192, 0.2);
+        }
+
+        .tech-mini .num {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-bottom: 10px;
+        }
+
+        .tech-mini h3 {
+            font-family: var(--serif);
+            font-size: 19px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .tech-mini p {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        .tech-mini.pomodoro {
+            border-top: 3px solid var(--coral);
+        }
+
+        .tech-mini.pareto {
+            border-top: 3px solid var(--amber);
+        }
+
+        .tech-mini.eisenhower {
+            border-top: 3px solid var(--sage);
+        }
+
+        /* ---------- TECHNIQUE DETAIL SLIDES ---------- */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .cycle-visual {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 26px;
+        }
+
+        .cycle-block {
+            font-family: var(--mono);
+            font-size: 11.5px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: rgba(232, 96, 76, 0.12);
+            color: #F3B3A6;
+        }
+
+        .cycle-block.rest {
+            background: rgba(111, 168, 143, 0.14);
+            color: #A9D3C1;
+        }
+
+        .cycle-arrow {
+            color: var(--text-dim);
+            font-size: 13px;
+        }
+
+        .step-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 26px;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .step-item .sn {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--amber);
+            width: 20px;
+            flex-shrink: 0;
+        }
+
+        .step-item p {
+            font-size: 13.5px;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        .callout {
+            margin-top: 28px;
+            padding: 16px 20px;
+            border-radius: 10px;
+            background: rgba(232, 163, 61, 0.07);
+            border: 1px solid rgba(232, 163, 61, 0.3);
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.55;
+        }
+
+        /* ---------- EISENHOWER MATRIX GRID ---------- */
+        .matrix {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+            max-width: 480px;
+            aspect-ratio: 1.15/1;
+        }
+
+        .quad {
+            border-radius: 12px;
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .quad .qlabel {
+            font-family: var(--mono);
+            font-size: 10.5px;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            opacity: .85;
+        }
+
+        .quad .qaction {
+            font-family: var(--serif);
+            font-size: 20px;
+            font-weight: 600;
+            margin: 6px 0;
+        }
+
+        .quad .qex {
+            font-size: 11.5px;
+            opacity: .85;
+        }
+
+        .quad.do {
+            background: linear-gradient(160deg, #E8604C, #c94a39);
+            color: #fff;
+        }
+
+        .quad.schedule {
+            background: linear-gradient(160deg, #E8A33D, #c17f27);
+            color: #241505;
+        }
+
+        .quad.delegate {
+            background: linear-gradient(160deg, #4C6FA8, #395583);
+            color: #fff;
+        }
+
+        .quad.delete {
+            background: linear-gradient(160deg, #444B63, #333952);
+            color: #D5D9E6;
+        }
+
+        .matrix-axes {
+            font-family: var(--mono);
+            font-size: 10.5px;
+            color: var(--text-dim);
+            margin-top: 10px;
+        }
+
+        /* ---------- ENERGY / ENVIRONMENT ---------- */
+        #energy .energy-grid,
+        #environment .env-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 56px;
+            align-items: start;
+        }
+
+        .wave-wrap {
+            margin-top: 8px;
+        }
+
+        .env-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 8px;
+        }
+
+        .env-item {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .env-item .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--sage);
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .env-item h4 {
+            font-family: var(--sans);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .env-item p {
+            font-size: 12.5px;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        .chronotype-row {
+            display: flex;
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .chip {
+            font-family: var(--mono);
+            font-size: 11.5px;
+            padding: 8px 14px;
+            border-radius: 100px;
+            border: 1px solid rgba(154, 163, 192, 0.3);
+            color: var(--text-dim);
+        }
+
+        /* ---------- CLOSING ---------- */
+        #closing {
+            align-items: center;
+            text-align: center;
+        }
+
+        #closing .quote-mark {
+            font-family: var(--serif);
+            font-size: 72px;
+            color: var(--amber);
+            line-height: .5;
+            margin-bottom: 18px;
+        }
+
+        #closing blockquote {
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: clamp(26px, 3.3vw, 38px);
+            max-width: 20ch;
+            line-height: 1.3;
+            font-weight: 500;
+        }
+
+        #closing .attr {
+            font-family: var(--mono);
+            font-size: 12.5px;
+            color: var(--text-dim);
+            margin-top: 20px;
+            letter-spacing: .05em;
+        }
+
+        #closing .thanks {
+            margin-top: 56px;
+            font-family: var(--mono);
+            font-size: 12px;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        #closing .team-grid {
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        /* ---------- ACTIVITY SLIDES ---------- */
+        .slide.activity {
+            align-items: center;
+            text-align: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .activity-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .activity-word {
+            font-family: var(--serif);
+            font-weight: 700;
+            font-size: clamp(56px, 10vw, 140px);
+            letter-spacing: -.01em;
+            color: var(--text-light);
+            text-transform: uppercase;
+        }
+
+        .activity-word span {
+            display: inline-block;
+            animation: bob 2.4s ease-in-out infinite;
+        }
+
+        .activity-word span:nth-child(1) {
+            animation-delay: 0s;
+            color: var(--coral);
+        }
+
+        .activity-word span:nth-child(2) {
+            animation-delay: .08s;
+            color: var(--amber);
+        }
+
+        .activity-word span:nth-child(3) {
+            animation-delay: .16s;
+            color: var(--sage);
+        }
+
+        .activity-word span:nth-child(4) {
+            animation-delay: .24s;
+            color: var(--text-light);
+        }
+
+        .activity-word span:nth-child(5) {
+            animation-delay: .32s;
+            color: var(--amber);
+        }
+
+        .activity-word span:nth-child(6) {
+            animation-delay: .4s;
+            color: var(--coral);
+        }
+
+        .activity-word span:nth-child(7) {
+            animation-delay: .48s;
+            color: var(--sage);
+        }
+
+        .activity-word span:nth-child(8) {
+            animation-delay: .56s;
+            color: var(--text-light);
+        }
+
+        @keyframes bob {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-14px) rotate(-3deg);
+            }
+        }
+
+        .activity-sub {
+            font-family: var(--mono);
+            font-size: 13.5px;
+            color: var(--text-dim);
+            max-width: 40ch;
+        }
+
+        .clock-face {
+            animation: tilt 3.2s ease-in-out infinite;
+        }
+
+        @keyframes tilt {
+
+            0%,
+            100% {
+                transform: rotate(-4deg);
+            }
+
+            50% {
+                transform: rotate(4deg);
+            }
+        }
+
+        .hand-min {
+            transform-origin: 100px 100px;
+            animation: spin-min 4s linear infinite;
+        }
+
+        .hand-hr {
+            transform-origin: 100px 100px;
+            animation: spin-hr 8s linear infinite;
+        }
+
+        @keyframes spin-min {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes spin-hr {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width:900px) {
+            .slide {
+                padding: 88px 24px 66px;
+            }
+
+            .card-grid,
+            .tech-grid,
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            #hook .hook-grid,
+            #vision .vision-grid,
+            #energy .energy-grid,
+            #environment .env-grid {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .bar-row {
+                grid-template-columns: 120px 1fr 50px;
+            }
+
+            .abcde-row {
+                grid-template-columns: 36px 1fr;
+                grid-template-rows: auto auto;
+            }
+
+            .nav-btns {
+                right: 16px;
+            }
+
+            .slide-index {
+                left: 16px;
+            }
+
+            .hint {
+                left: 24px;
+            }
+
+            .matrix {
+                max-width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-<div class="tape">
-  <div class="tape-track">
-    <div class="tape-fill" id="tapeFill" style="width:0%"></div>
-    <div class="tape-ticks" id="tapeTicks"></div>
-  </div>
-</div>
-
-<div class="deck" id="deck">
-
-  <section class="slide active" id="cover">
-    <div class="cover-wrap">
-      <div class="eyebrow">A team session on getting your hours back</div>
-      <h1 class="title">Where Did <em>the Time</em><br>Go?</h1>
-      <p class="sub">Time management, rebuilt from first principles — why we lose hours without noticing, and what to do about it before another year quietly disappears.</p>
-      <div class="team-block">
-        <div class="lbl">Presented by</div>
-        <div class="team-grid">
-          <span>Saif Lofty</span>
-          <span>Nada Mahmoud</span>
-          <span>Mohamed Ismail</span>
-          <span>Mohamed Mabrouk</span>
-          <span>Omar Youssef</span>
-          <span>Mostafa Ahmed</span>
+    <div class="tape">
+        <div class="tape-track">
+            <div class="tape-fill" id="tapeFill" style="width:0%"></div>
+            <div class="tape-ticks" id="tapeTicks"></div>
         </div>
-      </div>
     </div>
-    <div class="hint">Press → or click the tape above to begin</div>
-  </section>
 
-  <section class="slide" id="hook">
-    <div class="eyebrow">Let's do the math first</div>
-    <h1 class="title" style="max-width:18ch;">How much of your week actually disappears?</h1>
-    <div class="hook-grid">
-      <div>
-        <div class="calc-chain" id="calcChain">
-          <div class="calc-row" data-d="0"><span>Say you lose about</span><span class="num">3 hrs</span><span>a day to distraction, drift, and delay.</span></div>
-          <div class="calc-row" data-d="1"><span class="arrow">→</span><span>3 hrs × 7 days</span><span class="arrow">=</span><span class="num">21 hrs</span><span>gone every week.</span></div>
-          <div class="calc-row" data-d="2"><span class="arrow">→</span><span>21 hrs × 52 weeks</span><span class="arrow">=</span><span class="num">1,092 hrs</span><span>a year.</span></div>
-          <div class="calc-row" data-d="3"><span class="arrow">→</span><span>Now stretch that across</span><span class="num">20 years</span><span>of adult life.</span></div>
-        </div>
-      </div>
-      <div class="result-box">
-        <div class="years" id="yearsCount">0</div>
-        <div class="years-lbl">Years of your life, spent on autopilot</div>
-        <div class="hours-detail" id="hoursDetail">0 hours · 0 days</div>
-        <div class="fine">That's not a typo. Three quiet hours a day is enough to erase two and a half years — time you'll never get a second copy of.</div>
-      </div>
+    <div class="deck" id="deck">
+
+        <!-- 1. COVER -->
+        <section class="slide active" id="cover">
+            <div class="cover-wrap">
+                <div class="eyebrow">A team session on getting your hours back</div>
+                <h1 class="title">Where Did <em>the Time</em><br>Go?</h1>
+                <p class="sub">Time management, rebuilt from first principles — why we lose hours without noticing, and
+                    what to do about it before another year quietly disappears.</p>
+                <div class="team-block">
+                    <div class="lbl">Presented by</div>
+                    <div class="team-grid">
+                        <span>Saif Lofty</span>
+                        <span>Nada Mahmoud</span>
+                        <span>Mohamed Ismail</span>
+                        <span>Mohamed Mabrouk</span>
+                        <span>Omar Youssef</span>
+                        <span>Mostafa Ahmed</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hint">Press → or click the tape above to begin</div>
+        </section>
+
+        <!-- 2. AGENDA -->
+        <section class="slide" id="agenda">
+            <div class="eyebrow">What we'll cover</div>
+            <h1 class="title" style="max-width:18ch;">Six Stops on the Way to Getting Your Time Back</h1>
+            <div class="agenda-list">
+                <div class="agenda-row">
+                    <div class="num">01</div>
+                    <div>
+                        <h4>The cost of lost time</h4>
+                        <p>What a few quiet hours a day actually adds up to</p>
+                    </div>
+                    <div class="part">Hook</div>
+                </div>
+                <div class="agenda-row">
+                    <div class="num">02</div>
+                    <div>
+                        <h4>Where time goes wrong</h4>
+                        <p>The habits that quietly drain the week</p>
+                    </div>
+                    <div class="part">Problems</div>
+                </div>
+                <div class="agenda-row">
+                    <div class="num">03</div>
+                    <div>
+                        <h4>Choosing what matters first</h4>
+                        <p>Principles and a simple framework for priority</p>
+                    </div>
+                    <div class="part">Prioritize</div>
+                </div>
+                <div class="agenda-row">
+                    <div class="num">04</div>
+                    <div>
+                        <h4>Time meets vision</h4>
+                        <p>Connecting today's schedule to your future</p>
+                    </div>
+                    <div class="part">Vision</div>
+                </div>
+                <div class="agenda-row">
+                    <div class="num">05</div>
+                    <div>
+                        <h4>Techniques that work</h4>
+                        <p>Pomodoro, Pareto Analysis, and the Eisenhower Matrix</p>
+                    </div>
+                    <div class="part">Techniques</div>
+                </div>
+                <div class="agenda-row">
+                    <div class="num">06</div>
+                    <div>
+                        <h4>Energy and environment</h4>
+                        <p>Why the same hour isn't always equal</p>
+                    </div>
+                    <div class="part">Energy</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. HOOK -->
+        <section class="slide" id="hook">
+            <div class="eyebrow">Let's do the math first</div>
+            <h1 class="title" style="max-width:18ch;">How much of your week actually disappears?</h1>
+            <div class="hook-grid">
+                <div>
+                    <div class="calc-chain" id="calcChain">
+                        <div class="calc-row" data-d="0"><span>Say you lose about</span><span class="num">3
+                                hrs</span><span>a day to distraction, drift, and delay.</span></div>
+                        <div class="calc-row" data-d="1"><span class="arrow">→</span><span>3 hrs × 7 days</span><span
+                                class="arrow">=</span><span class="num">21 hrs</span><span>gone every week.</span></div>
+                        <div class="calc-row" data-d="2"><span class="arrow">→</span><span>21 hrs × 52 weeks</span><span
+                                class="arrow">=</span><span class="num">1,092 hrs</span><span>a year.</span></div>
+                        <div class="calc-row" data-d="3"><span class="arrow">→</span><span>Now stretch that
+                                across</span><span class="num">20 years</span><span>of adult life.</span></div>
+                    </div>
+                </div>
+                <div class="result-box">
+                    <div class="years" id="yearsCount">0</div>
+                    <div class="years-lbl">Years of your life, spent on autopilot</div>
+                    <div class="hours-detail" id="hoursDetail">0 hours · 0 days</div>
+                    <div class="fine">That's not a typo. Three quiet hours a day is enough to erase two and a half years
+                        — time you'll never get a second copy of.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. HOOK BREAKDOWN -->
+        <section class="slide" id="breakdown">
+            <div class="eyebrow">Where do those 21 hours actually go?</div>
+            <h1 class="title">The Anatomy of a Wasted Week</h1>
+            <p class="sub">It's rarely one big block of idle time. It's several small, forgettable leaks that quietly
+                add up to a full week's worth of work over a year.</p>
+            <div class="bar-list" id="barList">
+                <div class="bar-row"><span class="lbl">Phone &amp; social scrolling</span>
+                    <div class="bar-track">
+                        <div class="bar-fill" data-w="100"></div>
+                    </div><span class="val">7.5 hrs</span>
+                </div>
+                <div class="bar-row"><span class="lbl">Unplanned, unfocused meetings</span>
+                    <div class="bar-track">
+                        <div class="bar-fill" data-w="53"></div>
+                    </div><span class="val">4 hrs</span>
+                </div>
+                <div class="bar-row"><span class="lbl">Task-switching overhead</span>
+                    <div class="bar-track">
+                        <div class="bar-fill" data-w="47"></div>
+                    </div><span class="val">3.5 hrs</span>
+                </div>
+                <div class="bar-row"><span class="lbl">Procrastination before starting</span>
+                    <div class="bar-track">
+                        <div class="bar-fill" data-w="40"></div>
+                    </div><span class="val">3 hrs</span>
+                </div>
+                <div class="bar-row"><span class="lbl">Searching for misplaced info</span>
+                    <div class="bar-track">
+                        <div class="bar-fill" data-w="27"></div>
+                    </div><span class="val">2 hrs</span>
+                </div>
+                <div class="bar-row"><span class="lbl">Indecision on what to do next</span>
+                    <div class="bar-track">
+                        <div class="bar-fill" data-w="13"></div>
+                    </div><span class="val">1 hr</span>
+                </div>
+            </div>
+            <div class="bar-total">Total ≈ 21 hours a week — matching the estimate on the previous slide.</div>
+        </section>
+
+        <!-- 5. PROBLEMS -->
+        <section class="slide" id="problems">
+            <div class="eyebrow">Before we fix it, we name it</div>
+            <h1 class="title">Where the Hours Leak Out</h1>
+            <p class="sub">Most wasted time doesn't feel wasted in the moment. It hides inside habits that feel
+                productive, or harmless, or unavoidable.</p>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="n">01</div>
+                    <h3>Procrastination</h3>
+                    <p>Delaying the task that matters for the task that's merely easy — then paying interest on it
+                        later, at a worse time.</p>
+                </div>
+                <div class="card">
+                    <div class="n">02</div>
+                    <h3>Multitasking</h3>
+                    <p>Switching between tasks feels efficient but costs real time in the mental reload every switch
+                        requires.</p>
+                </div>
+                <div class="card">
+                    <div class="n">03</div>
+                    <h3>Unclear priorities</h3>
+                    <p>When everything feels urgent, nothing gets your best effort — including the one thing that
+                        actually was.</p>
+                </div>
+                <div class="card">
+                    <div class="n">04</div>
+                    <h3>Notification overload</h3>
+                    <p>Every ping fragments attention. Deep focus needs unbroken minutes, and phones are built to
+                        prevent that.</p>
+                </div>
+                <div class="card">
+                    <div class="n">05</div>
+                    <h3>Meetings without agendas</h3>
+                    <p>An hour with no clear outcome is an hour borrowed from everyone in the room, rarely repaid.</p>
+                </div>
+                <div class="card">
+                    <div class="n">06</div>
+                    <h3>Perfectionism</h3>
+                    <p>Polishing the last 5% can cost as much time as the first 95% — for work no one asked to be
+                        flawless.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. THE REAL COST -->
+        <section class="slide" id="cost">
+            <div class="eyebrow">It doesn't stay in the calendar</div>
+            <h1 class="title">What Lost Time Actually Costs You</h1>
+            <p class="sub">Wasted hours don't just vanish quietly — they show up later, in ways that are easy to
+                misdiagnose as something else entirely.</p>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="n">→</div>
+                    <h3>Constant catch-up</h3>
+                    <p>You're always one step behind your own week, so every day starts with repair work instead of
+                        progress.</p>
+                </div>
+                <div class="card">
+                    <div class="n">→</div>
+                    <h3>Goals that quietly stall</h3>
+                    <p>The urgent keeps eating the important, so long-term goals slide from "this quarter" to "someday."
+                    </p>
+                </div>
+                <div class="card">
+                    <div class="n">→</div>
+                    <h3>Burnout, not output</h3>
+                    <p>Working longer hours to compensate for lost focus feels productive but accelerates exhaustion
+                        instead.</p>
+                </div>
+                <div class="card">
+                    <div class="n">→</div>
+                    <h3>Eroded trust</h3>
+                    <p>Missed deadlines don't just cost you — they cost the people counting on you to deliver.</p>
+                </div>
+                <div class="card">
+                    <div class="n">→</div>
+                    <h3>Invisible regret</h3>
+                    <p>The cost of a wasted afternoon is invisible today. It only becomes obvious years later, looking
+                        back.</p>
+                </div>
+                <div class="card">
+                    <div class="n">→</div>
+                    <h3>A shrinking sense of control</h3>
+                    <p>The more the week runs you, the harder it becomes to believe you could ever run the week.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. ACTIVITY 1 -->
+        <section class="slide activity" id="activity1">
+            <div class="activity-inner">
+                <svg class="clock-face" width="140" height="140" viewBox="0 0 200 200">
+                    <circle cx="100" cy="100" r="92" fill="none" stroke="#E8A33D" stroke-width="6" />
+                    <circle cx="100" cy="100" r="6" fill="#F3F1EA" />
+                    <line class="hand-hr" x1="100" y1="100" x2="100" y2="55" stroke="#F3F1EA" stroke-width="7"
+                        stroke-linecap="round" />
+                    <line class="hand-min" x1="100" y1="100" x2="140" y2="100" stroke="#E8604C" stroke-width="5"
+                        stroke-linecap="round" />
+                    <circle cx="100" cy="35" r="4" fill="#6FA88F" />
+                    <circle cx="165" cy="100" r="4" fill="#6FA88F" />
+                    <circle cx="100" cy="165" r="4" fill="#6FA88F" />
+                    <circle cx="35" cy="100" r="4" fill="#6FA88F" />
+                </svg>
+                <div class="activity-word">
+                    <span>A</span><span>C</span><span>T</span><span>I</span><span>V</span><span>I</span><span>T</span><span>Y</span>
+                </div>
+                <div class="activity-sub">Theory pauses here. Name one time-leak from this section that's true for you —
+                    then we regroup.</div>
+            </div>
+        </section>
+
+        <!-- 8. PRIORITIZE -->
+        <section class="slide" id="prioritize">
+            <div class="eyebrow">Not everything deserves your morning</div>
+            <h1 class="title">How to Choose What Matters First</h1>
+            <div class="principle-list">
+                <div class="principle">
+                    <div class="tag">CLARIFY</div>
+                    <div>
+                        <h4>Start from the goal, not the list</h4>
+                        <p>A task earns priority because of what it moves forward — not because it's been sitting there
+                            the longest.</p>
+                    </div>
+                </div>
+                <div class="principle">
+                    <div class="tag">RANK</div>
+                    <div>
+                        <h4>Sort by impact, not by noise</h4>
+                        <p>Urgent and important are different axes. The loudest request is rarely the one worth the
+                            most.</p>
+                    </div>
+                </div>
+                <div class="principle">
+                    <div class="tag">SEQUENCE</div>
+                    <div>
+                        <h4>Do the hard one first</h4>
+                        <p>"Eat the frog" — handle the task you're most tempted to avoid before your discipline runs out
+                            for the day.</p>
+                    </div>
+                </div>
+                <div class="principle">
+                    <div class="tag">LIMIT</div>
+                    <div>
+                        <h4>Pick three, not ten</h4>
+                        <p>A daily list of three real priorities gets finished. A list of ten becomes a record of what
+                            didn't happen.</p>
+                    </div>
+                </div>
+                <div class="principle">
+                    <div class="tag">PROTECT</div>
+                    <div>
+                        <h4>Say no on purpose</h4>
+                        <p>Every yes to something small is a quiet no to something that mattered more. Decline on
+                            purpose, not by accident.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. FRAMEWORK: ABCDE -->
+        <section class="slide" id="framework">
+            <div class="eyebrow">From principle to practice</div>
+            <h1 class="title">A Simple Framework: ABCDE</h1>
+            <p class="sub">Take today's task list and label every line. It turns a vague sense of "busy" into a clear,
+                ordered plan in under five minutes.</p>
+            <div class="abcde-grid">
+                <div class="abcde-row a">
+                    <div class="letter">A</div>
+                    <div class="name">Must do today</div>
+                    <div class="desc">Real consequences if skipped</div>
+                    <div class="example">e.g. client deliverable due today</div>
+                </div>
+                <div class="abcde-row b">
+                    <div class="letter">B</div>
+                    <div class="name">Should do soon</div>
+                    <div class="desc">Important, but not urgent yet</div>
+                    <div class="example">e.g. draft next month's plan</div>
+                </div>
+                <div class="abcde-row c">
+                    <div class="letter">C</div>
+                    <div class="name">Nice to do</div>
+                    <div class="desc">No real consequence either way</div>
+                    <div class="example">e.g. reorganize your inbox folders</div>
+                </div>
+                <div class="abcde-row d">
+                    <div class="letter">D</div>
+                    <div class="name">Delegate</div>
+                    <div class="desc">Someone else can do this as well as you</div>
+                    <div class="example">e.g. scheduling, formatting, data pulls</div>
+                </div>
+                <div class="abcde-row e">
+                    <div class="letter">E</div>
+                    <div class="name">Eliminate</div>
+                    <div class="desc">Add no real value at all</div>
+                    <div class="example">e.g. a recurring meeting no one needs</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 10. ACTIVITY 2 -->
+        <section class="slide activity" id="activity2">
+            <div class="activity-inner">
+                <svg class="clock-face" width="140" height="140" viewBox="0 0 200 200" style="animation-delay:.4s;">
+                    <circle cx="100" cy="100" r="92" fill="none" stroke="#6FA88F" stroke-width="6" />
+                    <circle cx="100" cy="100" r="6" fill="#F3F1EA" />
+                    <line class="hand-hr" x1="100" y1="100" x2="70" y2="70" stroke="#F3F1EA" stroke-width="7"
+                        stroke-linecap="round" />
+                    <line class="hand-min" x1="100" y1="100" x2="100" y2="50" stroke="#E8A33D" stroke-width="5"
+                        stroke-linecap="round" />
+                </svg>
+                <div class="activity-word">
+                    <span>A</span><span>C</span><span>T</span><span>I</span><span>V</span><span>I</span><span>T</span><span>Y</span>
+                </div>
+                <div class="activity-sub">Round two. Run your own real to-do list through ABCDE — then circle your top
+                    three.</div>
+            </div>
+        </section>
+
+        <!-- 11. VISION -->
+        <section class="slide" id="vision">
+            <div class="eyebrow">Zoom out before you zoom in</div>
+            <div class="vision-grid">
+                <div>
+                    <h1 class="title" style="max-width:13ch;">Time Management Needs a Destination</h1>
+                    <p class="sub">A perfectly organized week that leads nowhere is still a wasted week. Your calendar
+                        should answer to your vision — not the other way around.</p>
+                </div>
+                <div class="ladder">
+                    <div class="rung top">
+                        <div class="yr">10 YR</div>
+                        <div class="desc">The life you're building<small>Who you want to be, what you want to have
+                                built</small></div>
+                    </div>
+                    <div class="rung">
+                        <div class="yr">1 YR</div>
+                        <div class="desc">The milestones that prove you're on track<small>Concrete, checkable, not vague
+                                hopes</small></div>
+                    </div>
+                    <div class="rung">
+                        <div class="yr">MONTH</div>
+                        <div class="desc">The projects that move the milestones<small>What actually gets worked
+                                on</small></div>
+                    </div>
+                    <div class="rung">
+                        <div class="yr">WEEK</div>
+                        <div class="desc">The hours that move the projects<small>Where your calendar earns its
+                                keep</small></div>
+                    </div>
+                    <div class="rung">
+                        <div class="yr">TODAY</div>
+                        <div class="desc">The task in front of you, right now<small>The only rung you can act on
+                                directly</small></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 12. VISION AUDIT -->
+        <section class="slide" id="audit">
+            <div class="eyebrow">A gut check</div>
+            <h1 class="title">Signs Your Time and Your Vision Have Drifted Apart</h1>
+            <div class="audit-list">
+                <div class="audit-item">
+                    <div class="mark">01</div>
+                    <p>You're busy every single day but can't say what actually moved forward this month.</p>
+                </div>
+                <div class="audit-item">
+                    <div class="mark">02</div>
+                    <p>Your calendar is mostly filled with other people's priorities, not your own.</p>
+                </div>
+                <div class="audit-item">
+                    <div class="mark">03</div>
+                    <p>You can't remember the last time you worked directly on your own one-year goal.</p>
+                </div>
+                <div class="audit-item">
+                    <div class="mark">04</div>
+                    <p>Weekends feel like recovery from the week, not like part of the life you're actually building.
+                    </p>
+                </div>
+            </div>
+            <div class="audit-note">If two or more of these feel true, the fix isn't a better to-do list — it's
+                redesigning the week itself around the destination.</div>
+        </section>
+
+        <!-- 13. TECHNIQUES OVERVIEW -->
+        <section class="slide" id="techniques">
+            <div class="eyebrow">Tools, not theory</div>
+            <h1 class="title">Time Management Techniques</h1>
+            <p class="sub">Three simple, well-tested systems — each solving a different problem. Pick the one that
+                matches what's actually breaking down.</p>
+            <div class="tech-grid">
+                <div class="tech-mini pomodoro">
+                    <div class="num">01</div>
+                    <h3>Pomodoro</h3>
+                    <p>For when focus keeps slipping — work in short, timed bursts.</p>
+                </div>
+                <div class="tech-mini pareto">
+                    <div class="num">02</div>
+                    <h3>Pareto Analysis</h3>
+                    <p>For when effort feels scattered — find the vital few tasks.</p>
+                </div>
+                <div class="tech-mini eisenhower">
+                    <div class="num">03</div>
+                    <h3>Eisenhower Matrix</h3>
+                    <p>For when everything feels urgent — sort by what truly matters.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 14. POMODORO DETAIL -->
+        <section class="slide" id="pomodoro-detail">
+            <div class="step-tag">Technique 01 — Focus in bursts</div>
+            <h1 class="title">Pomodoro</h1>
+            <div class="detail-grid">
+                <div>
+                    <p class="sub" style="margin-top:0;">Named after a tomato-shaped kitchen timer, this method breaks
+                        work into short, protected sprints so focus never has to last longer than 25 minutes at a
+                        stretch.</p>
+                    <div class="cycle-visual">
+                        <div class="cycle-block">25 min focus</div>
+                        <div class="cycle-arrow">→</div>
+                        <div class="cycle-block rest">5 min break</div>
+                        <div class="cycle-arrow">→</div>
+                        <div class="cycle-block">×4</div>
+                        <div class="cycle-arrow">→</div>
+                        <div class="cycle-block rest">15–30 min break</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="step-list">
+                        <div class="step-item">
+                            <div class="sn">01</div>
+                            <p>Pick one task and set a timer for 25 minutes — no switching until it rings.</p>
+                        </div>
+                        <div class="step-item">
+                            <div class="sn">02</div>
+                            <p>Work with full attention; let small interruptions wait for the break.</p>
+                        </div>
+                        <div class="step-item">
+                            <div class="sn">03</div>
+                            <p>Take a real 5-minute break — stand up, look away from the screen.</p>
+                        </div>
+                        <div class="step-item">
+                            <div class="sn">04</div>
+                            <p>After four rounds, take a longer 15–30 minute reset before continuing.</p>
+                        </div>
+                    </div>
+                    <div class="callout">Best for: tasks you keep avoiding, or repetitive work where momentum is the
+                        hardest part.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 15. PARETO DETAIL -->
+        <section class="slide" id="pareto-detail">
+            <div class="step-tag">Technique 02 — Focus on the vital few</div>
+            <h1 class="title">Pareto Analysis</h1>
+            <div class="detail-grid">
+                <div>
+                    <p class="sub" style="margin-top:0;">Economist Vilfredo Pareto noticed a small share of causes tends
+                        to drive most of the results. Applied to time: a small share of your tasks likely drives most of
+                        your outcomes.</p>
+                    <div class="callout" style="margin-top:26px;">The 80/20 pattern: roughly 20% of effort tends to
+                        produce roughly 80% of the results — rarely exact, but close enough to change how you plan a
+                        week.</div>
+                </div>
+                <div>
+                    <div class="step-list">
+                        <div class="step-item">
+                            <div class="sn">01</div>
+                            <p>List everything on your plate — tasks, clients, projects, requests.</p>
+                        </div>
+                        <div class="step-item">
+                            <div class="sn">02</div>
+                            <p>Estimate the real impact of each one, honestly, not by how loud it is.</p>
+                        </div>
+                        <div class="step-item">
+                            <div class="sn">03</div>
+                            <p>Identify the small slice generating most of your results.</p>
+                        </div>
+                        <div class="step-item">
+                            <div class="sn">04</div>
+                            <p>Protect your best hours for that slice — the rest can wait, shrink, or go.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 16. EISENHOWER DETAIL -->
+        <section class="slide" id="eisenhower-detail">
+            <div class="step-tag">Technique 03 — Focus by importance</div>
+            <h1 class="title">The Eisenhower Matrix</h1>
+            <div class="detail-grid">
+                <div>
+                    <p class="sub" style="margin-top:0;">Not all urgent tasks are important, and not all important tasks
+                        feel urgent. Sorting by both axes at once reveals what to act on, plan for, hand off, or drop
+                        entirely.</p>
+                    <div class="matrix-axes">Vertical axis: important ↕ · Horizontal axis: urgent ↔</div>
+                </div>
+                <div class="matrix">
+                    <div class="quad do">
+                        <div class="qlabel">Urgent + Important</div>
+                        <div class="qaction">Do now</div>
+                        <div class="qex">A deadline due today</div>
+                    </div>
+                    <div class="quad schedule">
+                        <div class="qlabel">Not Urgent + Important</div>
+                        <div class="qaction">Schedule</div>
+                        <div class="qex">Long-term planning</div>
+                    </div>
+                    <div class="quad delegate">
+                        <div class="qlabel">Urgent + Not Important</div>
+                        <div class="qaction">Delegate</div>
+                        <div class="qex">A routine request</div>
+                    </div>
+                    <div class="quad delete">
+                        <div class="qlabel">Not Urgent + Not Important</div>
+                        <div class="qaction">Delete</div>
+                        <div class="qex">Idle scrolling</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 17. ACTIVITY 3 -->
+        <section class="slide activity" id="activity3">
+            <div class="activity-inner">
+                <svg class="clock-face" width="140" height="140" viewBox="0 0 200 200" style="animation-delay:.8s;">
+                    <circle cx="100" cy="100" r="92" fill="none" stroke="#E8604C" stroke-width="6" />
+                    <circle cx="100" cy="100" r="6" fill="#F3F1EA" />
+                    <line class="hand-hr" x1="100" y1="100" x2="130" y2="130" stroke="#F3F1EA" stroke-width="7"
+                        stroke-linecap="round" />
+                    <line class="hand-min" x1="100" y1="100" x2="60" y2="100" stroke="#6FA88F" stroke-width="5"
+                        stroke-linecap="round" />
+                </svg>
+                <div class="activity-word">
+                    <span>A</span><span>C</span><span>T</span><span>I</span><span>V</span><span>I</span><span>T</span><span>Y</span>
+                </div>
+                <div class="activity-sub">Pick one technique — Pomodoro, Pareto, or Eisenhower — and try it on a real
+                    task, right now.</div>
+            </div>
+        </section>
+
+        <!-- 18. ENERGY -->
+        <section class="slide" id="energy">
+            <div class="eyebrow">Time is the container. Energy is what fills it.</div>
+            <div class="energy-grid">
+                <div>
+                    <h1 class="title" style="max-width:13ch;">Manage Your Energy, Not Just Your Clock</h1>
+                    <p class="sub">Two identical hours aren't equal. One might hold your sharpest thinking of the day;
+                        the other might barely hold your attention.</p>
+                    <div class="wave-wrap">
+                        <svg width="100%" height="80" viewBox="0 0 400 90" preserveAspectRatio="none">
+                            <path
+                                d="M0,60 C40,10 80,10 120,45 C160,80 200,80 240,40 C280,5 320,15 360,50 C380,65 390,68 400,60"
+                                fill="none" stroke="#E8A33D" stroke-width="3" />
+                        </svg>
+                    </div>
+                    <div class="chronotype-row">
+                        <div class="chip">Morning peak types</div>
+                        <div class="chip">Afternoon peak types</div>
+                        <div class="chip">Evening peak types</div>
+                    </div>
+                </div>
+                <div class="env-list">
+                    <div class="env-item">
+                        <div class="dot"></div>
+                        <div>
+                            <h4>Attention runs in cycles</h4>
+                            <p>Focus tends to rise and fall in roughly 90-minute waves. Fighting the dip rarely works —
+                                a short break usually does.</p>
+                        </div>
+                    </div>
+                    <div class="env-item">
+                        <div class="dot"></div>
+                        <div>
+                            <h4>Everyone has a chronotype</h4>
+                            <p>Some people think sharpest in the morning, others later in the day. Know your pattern and
+                                schedule around it.</p>
+                        </div>
+                    </div>
+                    <div class="env-item">
+                        <div class="dot"></div>
+                        <div>
+                            <h4>Put the hardest task at your peak</h4>
+                            <p>Save your best hour for your hardest task — not for whatever email arrived first.</p>
+                        </div>
+                    </div>
+                    <div class="env-item">
+                        <div class="dot"></div>
+                        <div>
+                            <h4>Protect recovery like a deadline</h4>
+                            <p>Rest isn't the opposite of productivity — it's what makes the next focused hour possible.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 19. ENVIRONMENT -->
+        <section class="slide" id="environment">
+            <div class="eyebrow">Design the room, not just the plan</div>
+            <h1 class="title" style="max-width:15ch;">Your Environment Shapes Focus Before You Do</h1>
+            <div class="env-grid">
+                <div class="env-list">
+                    <div class="env-item">
+                        <div class="dot"></div>
+                        <div>
+                            <h4>Clear the physical clutter</h4>
+                            <p>A cluttered desk quietly competes for attention with whatever you're actually trying to
+                                focus on.</p>
+                        </div>
+                    </div>
+                    <div class="env-item">
+                        <div class="dot"></div>
+                        <div>
+                            <h4>Clear the digital clutter</h4>
+                            <p>Closed tabs and a tidy desktop remove dozens of tiny decisions before you even start
+                                working.</p>
+                        </div>
+                    </div>
+                    <div class="env-item">
+                        <div class="dot"></div>
+                        <div>
+                            <h4>Control the noise</h4>
+                            <p>Silence, steady background sound, or headphones — whichever keeps your attention from
+                                being pulled away.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="env-list">
+                    <div class="env-item">
+                        <div class="dot"></div>
+                        <div>
+                            <h4>Put the phone out of reach</h4>
+                            <p>Silencing it isn't enough — visible phones pull at attention even when they stay dark and
+                                quiet.</p>
+                        </div>
+                    </div>
+                    <div class="env-item">
+                        <div class="dot"></div>
+                        <div>
+                            <h4>Get real light and air</h4>
+                            <p>Natural light and fresh air measurably support alertness — a stale, dim room works
+                                against you.</p>
+                        </div>
+                    </div>
+                    <div class="env-item">
+                        <div class="dot"></div>
+                        <div>
+                            <h4>Leave tomorrow a visible cue</h4>
+                            <p>Set out tomorrow's first task before you finish today — future you won't have to decide
+                                where to start.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 20. CLOSING -->
+        <section class="slide" id="closing">
+            <div class="quote-mark">"</div>
+            <blockquote>Until we can manage time, we can manage nothing else.</blockquote>
+            <div class="attr">— Peter Drucker</div>
+            <div class="thanks">Thank you</div>
+            <div class="team-grid">
+                <span>Saif Lofty</span>
+                <span>Nada Mahmoud</span>
+                <span>Mohamed Ismail</span>
+                <span>Mohamed Mabrouk</span>
+                <span>Omar Youssef</span>
+                <span>Mostafa Ahmed</span>
+            </div>
+        </section>
+
     </div>
-  </section>
 
-  <section class="slide" id="problems">
-    <div class="eyebrow">Before we fix it, we name it</div>
-    <h1 class="title">Where the Hours Leak Out</h1>
-    <p class="sub">Most wasted time doesn't feel wasted in the moment. It hides inside habits that feel productive, or harmless, or unavoidable.</p>
-    <div class="card-grid">
-      <div class="card"><div class="n">01</div><h3>Procrastination</h3><p>Delaying the task that matters for the task that's merely easy — then paying interest on it later, at a worse time.</p></div>
-      <div class="card"><div class="n">02</div><h3>Multitasking</h3><p>Switching between tasks feels efficient but costs real time in the mental reload every switch requires.</p></div>
-      <div class="card"><div class="n">03</div><h3>Unclear priorities</h3><p>When everything feels urgent, nothing gets your best effort — including the one thing that actually was.</p></div>
-      <div class="card"><div class="n">04</div><h3>Notification overload</h3><p>Every ping fragments attention. Deep focus needs unbroken minutes, and phones are built to prevent that.</p></div>
-      <div class="card"><div class="n">05</div><h3>Meetings without agendas</h3><p>An hour with no clear outcome is an hour borrowed from everyone in the room, rarely repaid.</p></div>
-      <div class="card"><div class="n">06</div><h3>Perfectionism</h3><p>Polishing the last 5% can cost as much time as the first 95% — for work no one asked to be flawless.</p></div>
+    <div class="slide-index"><b id="idxNow">01</b> / 20</div>
+    <div class="nav-btns">
+        <button class="nav-btn" id="prevBtn" aria-label="Previous slide">←</button>
+        <button class="nav-btn" id="nextBtn" aria-label="Next slide">→</button>
     </div>
-  </section>
 
-  <section class="slide activity" id="activity1">
-    <div class="activity-inner">
-      <svg class="clock-face" width="150" height="150" viewBox="0 0 200 200">
-        <circle cx="100" cy="100" r="92" fill="none" stroke="#E8A33D" stroke-width="6"/>
-        <circle cx="100" cy="100" r="6" fill="#F3F1EA"/>
-        <line class="hand-hr" x1="100" y1="100" x2="100" y2="55" stroke="#F3F1EA" stroke-width="7" stroke-linecap="round"/>
-        <line class="hand-min" x1="100" y1="100" x2="140" y2="100" stroke="#E8604C" stroke-width="5" stroke-linecap="round"/>
-        <circle cx="100" cy="35" r="4" fill="#6FA88F"/>
-        <circle cx="165" cy="100" r="4" fill="#6FA88F"/>
-        <circle cx="100" cy="165" r="4" fill="#6FA88F"/>
-        <circle cx="35" cy="100" r="4" fill="#6FA88F"/>
-      </svg>
-      <div class="activity-word"><span>A</span><span>C</span><span>T</span><span>I</span><span>V</span><span>I</span><span>T</span><span>Y</span></div>
-      <div class="activity-sub">Theory pauses here. Put "prioritizing" into practice for a few minutes — then we regroup.</div>
-    </div>
-  </section>
+    <script>
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const total = slides.length;
+        let current = 0;
 
-  <section class="slide" id="prioritize">
-    <div class="eyebrow">Not everything deserves your morning</div>
-    <h1 class="title">How to Choose What Matters First</h1>
-    <div class="principle-list">
-      <div class="principle"><div class="tag">CLARIFY</div><div><h4>Start from the goal, not the list</h4><p>A task earns priority because of what it moves forward — not because it's been sitting there the longest.</p></div></div>
-      <div class="principle"><div class="tag">RANK</div><div><h4>Sort by impact, not by noise</h4><p>Urgent and important are different axes. The loudest request is rarely the one worth the most.</p></div></div>
-      <div class="principle"><div class="tag">SEQUENCE</div><div><h4>Do the hard one first</h4><p>"Eat the frog" — handle the task you're most tempted to avoid before your discipline runs out for the day.</p></div></div>
-      <div class="principle"><div class="tag">LIMIT</div><div><h4>Pick three, not ten</h4><p>A daily list of three real priorities gets finished. A list of ten becomes a record of what didn't happen.</p></div></div>
-      <div class="principle"><div class="tag">PROTECT</div><div><h4>Say no on purpose</h4><p>Every yes to something small is a quiet no to something that mattered more. Decline on purpose, not by accident.</p></div></div>
-    </div>
-  </section>
+        const tapeTicks = document.getElementById('tapeTicks');
+        const tapeFill = document.getElementById('tapeFill');
+        const idxNow = document.getElementById('idxNow');
 
-  <section class="slide activity" id="activity2">
-    <div class="activity-inner">
-      <svg class="clock-face" width="150" height="150" viewBox="0 0 200 200" style="animation-delay:.4s;">
-        <circle cx="100" cy="100" r="92" fill="none" stroke="#6FA88F" stroke-width="6"/>
-        <circle cx="100" cy="100" r="6" fill="#F3F1EA"/>
-        <line class="hand-hr" x1="100" y1="100" x2="70" y2="70" stroke="#F3F1EA" stroke-width="7" stroke-linecap="round"/>
-        <line class="hand-min" x1="100" y1="100" x2="100" y2="50" stroke="#E8A33D" stroke-width="5" stroke-linecap="round"/>
-      </svg>
-      <div class="activity-word"><span>A</span><span>C</span><span>T</span><span>I</span><span>V</span><span>I</span><span>T</span><span>Y</span></div>
-      <div class="activity-sub">Round two. Rank your own real to-do list using what we just covered — three items, no more.</div>
-    </div>
-  </section>
+        const labels = ['COVER', 'AGENDA', 'HOOK', 'BREAKDOWN', 'LEAKS', 'COST', 'TRY IT', 'PRIORITIZE', 'FRAMEWORK', 'TRY IT', 'VISION', 'AUDIT', 'TECHNIQUES', 'POMODORO', 'PARETO', 'MATRIX', 'TRY IT', 'ENERGY', 'ENVIRONMENT', 'CLOSE'];
+        slides.forEach((s, i) => {
+            const t = document.createElement('div');
+            t.className = 'tick';
+            t.dataset.i = i;
+            t.innerHTML = `<span class="lbl">${labels[i] || ''}</span><span class="mark"></span>`;
+            t.addEventListener('click', () => goTo(i));
+            tapeTicks.appendChild(t);
+        });
+        const ticks = Array.from(tapeTicks.children);
 
-  <section class="slide" id="vision">
-    <div class="eyebrow">Zoom out before you zoom in</div>
-    <div class="vision-grid">
-      <div>
-        <h1 class="title" style="max-width:13ch;">Time Management Needs a Destination</h1>
-        <p class="sub">A perfectly organized week that leads nowhere is still a wasted week. Your calendar should answer to your vision — not the other way around.</p>
-      </div>
-      <div class="ladder">
-        <div class="rung top"><div class="yr">10 YR</div><div class="desc">The life you're building<small>Who you want to be, what you want to have built</small></div></div>
-        <div class="rung"><div class="yr">1 YR</div><div class="desc">The milestones that prove you're on track<small>Concrete, checkable, not vague hopes</small></div></div>
-        <div class="rung"><div class="yr">MONTH</div><div class="desc">The projects that move the milestones<small>What actually gets worked on</small></div></div>
-        <div class="rung"><div class="yr">WEEK</div><div class="desc">The hours that move the projects<small>Where your calendar earns its keep</small></div></div>
-        <div class="rung"><div class="yr">TODAY</div><div class="desc">The task in front of you, right now<small>The only rung you can act on directly</small></div></div>
-      </div>
-    </div>
-  </section>
+        function goTo(i) {
+            if (i < 0 || i >= total) return;
+            slides[current].classList.remove('active');
+            ticks[current].classList.remove('active');
+            current = i;
+            slides[current].classList.add('active');
+            ticks[current].classList.add('active');
+            tapeFill.style.width = (current / (total - 1)) * 100 + '%';
+            idxNow.textContent = String(current + 1).padStart(2, '0');
+            if (slides[current].id === 'hook') runHookAnimation();
+            if (slides[current].id === 'breakdown') runBarAnimation();
+        }
 
-  <section class="slide" id="techniques">
-    <div class="eyebrow">Tools, not theory</div>
-    <h1 class="title">Time Management Techniques</h1>
-    <div class="tech-grid">
-      <div class="tech-card pomodoro">
-        <div class="meta">Focus in bursts</div>
-        <h3>Pomodoro</h3>
-        <p>Work in focused 25-minute sprints, then rest for 5. After four sprints, take a longer break. Short deadlines beat vague ones at keeping you honest.</p>
-        <div class="visual">25 min work → 5 min rest → repeat ×4</div>
-      </div>
-      <div class="tech-card pareto">
-        <div class="meta">Focus on the vital few</div>
-        <h3>Pareto Analysis</h3>
-        <p>Roughly 80% of your results come from 20% of your efforts. Find that 20% and give it your best hours — the rest can wait or go.</p>
-        <div class="visual">20% of tasks ≈ 80% of results</div>
-      </div>
-      <div class="tech-card eisenhower">
-        <div class="meta">Focus by importance</div>
-        <h3>Eisenhower Matrix</h3>
-        <p>Sort tasks by urgent/important. Do the urgent-important now, schedule the important, delegate the urgent-unimportant, drop the rest.</p>
-        <div class="visual">Do · Schedule · Delegate · Delete</div>
-      </div>
-    </div>
-  </section>
+        document.getElementById('nextBtn').addEventListener('click', () => goTo(current + 1));
+        document.getElementById('prevBtn').addEventListener('click', () => goTo(current - 1));
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') goTo(current + 1);
+            if (e.key === 'ArrowLeft') goTo(current - 1);
+        });
 
-  <section class="slide activity" id="activity3">
-    <div class="activity-inner">
-      <svg class="clock-face" width="150" height="150" viewBox="0 0 200 200" style="animation-delay:.8s;">
-        <circle cx="100" cy="100" r="92" fill="none" stroke="#E8604C" stroke-width="6"/>
-        <circle cx="100" cy="100" r="6" fill="#F3F1EA"/>
-        <line class="hand-hr" x1="100" y1="100" x2="130" y2="130" stroke="#F3F1EA" stroke-width="7" stroke-linecap="round"/>
-        <line class="hand-min" x1="100" y1="100" x2="60" y2="100" stroke="#6FA88F" stroke-width="5" stroke-linecap="round"/>
-      </svg>
-      <div class="activity-word"><span>A</span><span>C</span><span>T</span><span>I</span><span>V</span><span>I</span><span>T</span><span>Y</span></div>
-      <div class="activity-sub">Pick one technique — Pomodoro, Pareto, or Eisenhower — and try it on a real task, right now.</div>
-    </div>
-  </section>
+        let touchX = null;
+        document.addEventListener('touchstart', e => touchX = e.touches[0].clientX);
+        document.addEventListener('touchend', e => {
+            if (touchX === null) return;
+            const dx = e.changedTouches[0].clientX - touchX;
+            if (dx < -50) goTo(current + 1);
+            if (dx > 50) goTo(current - 1);
+            touchX = null;
+        });
 
-  <section class="slide" id="energy">
-    <div class="eyebrow">Time is the container. Energy is what fills it.</div>
-    <div class="energy-grid">
-      <div>
-        <h1 class="title" style="max-width:13ch;">Manage Your Energy, Not Just Your Clock</h1>
-        <p class="sub">Two identical hours aren't equal. One might hold your sharpest thinking of the day; the other might barely hold your attention. Schedule around energy, and the clock takes care of itself.</p>
-        <div class="wave-wrap">
-          <svg width="100%" height="90" viewBox="0 0 400 90" preserveAspectRatio="none">
-            <path d="M0,60 C40,10 80,10 120,45 C160,80 200,80 240,40 C280,5 320,15 360,50 C380,65 390,68 400,60" fill="none" stroke="#E8A33D" stroke-width="3"/>
-          </svg>
-        </div>
-      </div>
-      <div class="env-list">
-        <div class="env-item"><div class="dot"></div><div><h4>Work with your peaks</h4><p>Most people have 2–3 hours of genuine peak focus a day. Put the hardest task there, not wherever it happens to fall.</p></div></div>
-        <div class="env-item"><div class="dot"></div><div><h4>Design the room, not just the plan</h4><p>Clutter, noise, and a visible phone all tax attention before you've done a single minute of work.</p></div></div>
-        <div class="env-item"><div class="dot"></div><div><h4>Light and movement reset you</h4><p>Natural light and a short walk restore focus faster than another cup of coffee.</p></div></div>
-        <div class="env-item"><div class="dot"></div><div><h4>Protect recovery like you protect deadlines</h4><p>Rest isn't the opposite of productivity — it's what makes the next focused hour possible.</p></div></div>
-      </div>
-    </div>
-  </section>
+        goTo(0);
 
-  <section class="slide" id="closing">
-    <div class="quote-mark">"</div>
-    <blockquote>Until we can manage time, we can manage nothing else.</blockquote>
-    <div class="attr">— Peter Drucker</div>
-    <div class="thanks">Thank you</div>
-    <div class="team-grid">
-      <span>Saif Lofty</span>
-      <span>Nada Mahmoud</span>
-      <span>Mohamed Ismail</span>
-      <span>Mohamed Mabrouk</span>
-      <span>Omar Youssef</span>
-      <span>Mostafa Ahmed</span>
-    </div>
-  </section>
+        let hookPlayed = false;
+        function runHookAnimation() {
+            document.querySelectorAll('.calc-row').forEach((row, idx) => {
+                row.classList.remove('show');
+                setTimeout(() => row.classList.add('show'), 250 + idx * 350);
+            });
+            const yearsEl = document.getElementById('yearsCount');
+            const hoursEl = document.getElementById('hoursDetail');
+            const targetHours = 21840;
+            const targetDays = 910;
+            const targetYears = 2.49;
+            let start = null;
+            const duration = 1800;
+            function step(ts) {
+                if (!start) start = ts;
+                const p = Math.min((ts - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - p, 3);
+                yearsEl.textContent = (eased * targetYears).toFixed(1);
+                hoursEl.textContent = Math.round(eased * targetHours).toLocaleString() + ' hours · ' + Math.round(eased * targetDays).toLocaleString() + ' days';
+                if (p < 1) requestAnimationFrame(step);
+            }
+            setTimeout(() => requestAnimationFrame(step), 1400);
+        }
 
-</div>
-
-<div class="slide-index"><b id="idxNow">01</b> / 11</div>
-<div class="nav-btns">
-  <button class="nav-btn" id="prevBtn" aria-label="Previous slide">←</button>
-  <button class="nav-btn" id="nextBtn" aria-label="Next slide">→</button>
-</div>
-
-<script>
-  const slides = Array.from(document.querySelectorAll('.slide'));
-  const total = slides.length;
-  let current = 0;
-
-  const tapeTicks = document.getElementById('tapeTicks');
-  const tapeFill = document.getElementById('tapeFill');
-  const idxNow = document.getElementById('idxNow');
-
-  const labels = ['COVER','HOOK','PROBLEMS','TRY IT','PRIORITIZE','TRY IT','VISION','TECHNIQUES','TRY IT','ENERGY','CLOSE'];
-  slides.forEach((s, i) => {
-    const t = document.createElement('div');
-    t.className = 'tick';
-    t.dataset.i = i;
-    t.innerHTML = `<span class="lbl">${labels[i]}</span><span class="mark"></span>`;
-    t.addEventListener('click', () => goTo(i));
-    tapeTicks.appendChild(t);
-  });
-  const ticks = Array.from(tapeTicks.children);
-
-  function goTo(i){
-    if(i < 0 || i >= total) return;
-    slides[current].classList.remove('active');
-    ticks[current].classList.remove('active');
-    current = i;
-    slides[current].classList.add('active');
-    ticks[current].classList.add('active');
-    tapeFill.style.width = (current/(total-1))*100 + '%';
-    idxNow.textContent = String(current+1).padStart(2,'0');
-    if(slides[current].id === 'hook') runHookAnimation();
-  }
-
-  document.getElementById('nextBtn').addEventListener('click', () => goTo(current+1));
-  document.getElementById('prevBtn').addEventListener('click', () => goTo(current-1));
-  window.addEventListener('keydown', (e) => {
-    if(e.key === 'ArrowRight' || e.key === ' ') goTo(current+1);
-    if(e.key === 'ArrowLeft') goTo(current-1);
-  });
-
-  let touchX = null;
-  document.addEventListener('touchstart', e => touchX = e.touches[0].clientX);
-  document.addEventListener('touchend', e => {
-    if(touchX === null) return;
-    const dx = e.changedTouches[0].clientX - touchX;
-    if(dx < -50) goTo(current+1);
-    if(dx > 50) goTo(current-1);
-    touchX = null;
-  });
-
-  goTo(0);
-
-  function runHookAnimation(){
-    document.querySelectorAll('.calc-row').forEach((row, idx) => {
-      row.classList.remove('show');
-      setTimeout(() => row.classList.add('show'), 250 + idx*350);
-    });
-    const yearsEl = document.getElementById('yearsCount');
-    const hoursEl = document.getElementById('hoursDetail');
-    const targetHours = 21840;
-    const targetDays = 910;
-    const targetYears = 2.49;
-    let start = null;
-    const duration = 1800;
-    function step(ts){
-      if(!start) start = ts;
-      const p = Math.min((ts-start)/duration, 1);
-      const eased = 1 - Math.pow(1-p, 3);
-      yearsEl.textContent = (eased*targetYears).toFixed(1);
-      hoursEl.textContent = Math.round(eased*targetHours).toLocaleString() + ' hours · ' + Math.round(eased*targetDays).toLocaleString() + ' days';
-      if(p < 1) requestAnimationFrame(step);
-    }
-    setTimeout(() => requestAnimationFrame(step), 1400);
-  }
-</script>
+        function runBarAnimation() {
+            document.querySelectorAll('#barList .bar-fill').forEach((bar, idx) => {
+                bar.style.width = '0%';
+                setTimeout(() => { bar.style.width = bar.dataset.w + '%'; }, 200 + idx * 140);
+            });
+        }
+    </script>
 
 </body>
+
 </html>
